@@ -1,0 +1,183 @@
+{
+  "name": "HR AI Resume Screening Workflow",
+  "nodes": [
+    {
+      "id": "1",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [200, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "watch",
+        "filters": {}
+      }
+    },
+    {
+      "id": "2",
+      "name": "AI Classifier",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [400, 300],
+      "parameters": {
+        "operation": "chat",
+        "model": "gpt-4.1-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Classify if this email is a job application. Respond only in JSON: {\"is_application\": true/false}"
+          },
+          {
+            "role": "user",
+            "content": "{{$json.text}}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "name": "IF Job Application",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [600, 300],
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"choices\"][0][\"message\"][\"content\"]}}",
+              "operation": "contains",
+              "value2": "true"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "4",
+      "name": "Extract Resume Text",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [800, 200],
+      "parameters": {
+        "functionCode": "return [{ json: { name: \"John Doe\", email: \"john@email.com\", phone: \"9999999999\" } }];"
+      }
+    },
+    {
+      "id": "5",
+      "name": "AI ATS Score",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [1000, 200],
+      "parameters": {
+        "operation": "chat",
+        "model": "gpt-4.1-mini",
+        "messages": [
+          {
+            "role": "system",
+            "content": "Score this candidate out of 100 based on resume data. Return JSON {\"score\": number}"
+          },
+          {
+            "role": "user",
+            "content": "Name: {{$json.name}}, Email: {{$json.email}}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "6",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 1,
+      "position": [1200, 200],
+      "parameters": {
+        "operation": "append",
+        "sheetId": "YOUR_SHEET_ID",
+        "range": "Sheet1!A:E",
+        "options": {},
+        "data": [
+          [
+            "{{$json.name}}",
+            "{{$json.email}}",
+            "{{$json.phone}}",
+            "Resume Link",
+            "={{$json[\"choices\"][0][\"message\"][\"content\"]}}"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "7",
+      "name": "IF Score",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [1400, 200],
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "50",
+              "operation": "smaller"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8",
+      "name": "Send Shortlist Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [1600, 100],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "to": "={{$json.email}}",
+        "subject": "Application Shortlisted",
+        "message": "Congratulations! You are shortlisted."
+      }
+    },
+    {
+      "id": "9",
+      "name": "Send Rejection Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [1600, 300],
+      "parameters": {
+        "resource": "message",
+        "operation": "send",
+        "to": "={{$json.email}}",
+        "subject": "Application Update",
+        "message": "Thank you for applying. Not shortlisted."
+      }
+    }
+  ],
+  "connections": {
+    "Gmail Trigger": {
+      "main": [[{ "node": "AI Classifier", "type": "main", "index": 0 }]]
+    },
+    "AI Classifier": {
+      "main": [[{ "node": "IF Job Application", "type": "main", "index": 0 }]]
+    },
+    "IF Job Application": {
+      "main": [
+        [{ "node": "Extract Resume Text", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Extract Resume Text": {
+      "main": [[{ "node": "AI ATS Score", "type": "main", "index": 0 }]]
+    },
+    "AI ATS Score": {
+      "main": [[{ "node": "Google Sheets", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets": {
+      "main": [[{ "node": "IF Score", "type": "main", "index": 0 }]]
+    },
+    "IF Score": {
+      "main": [
+        [{ "node": "Send Rejection Email", "type": "main", "index": 0 }],
+        [{ "node": "Send Shortlist Email", "type": "main", "index": 0 }]
+      ]
+    }
+  }
+}
