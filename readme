@@ -1,0 +1,126 @@
+📌 HR AI Resume Screening Automation (n8n) Overview
+
+This project automates the end-to-end job application screening process using n8n and AI.
+
+It reduces manual HR effort by automatically:
+
+Detecting job applications
+Extracting candidate details
+Scoring resumes
+Sending automated responses
+🧠 Key Features
+📩 Email Automation
+Monitors incoming emails using Gmail Trigger
+Detects job applications automatically
+🤖 AI-Based Processing
+Classifies emails using AI
+Generates ATS score for candidates
+📎 Resume Handling
+Extracts:
+Name
+Email
+Phone
+Stores resumes in Google Drive
+📊 Candidate Database
+Saves data into Google Sheets:
+Name
+Email
+Phone
+Resume Link
+ATS Score
+📧 Smart Responses
+Sends:
+✅ Shortlist email (qualified candidates)
+❌ Rejection email (others)
+🏗️ Workflow Architecture
+Gmail Trigger
+      ↓
+AI Classifier
+      ↓
+IF (Application?)
+      ↓
+Resume Extraction
+      ↓
+AI ATS Scoring
+      ↓
+Google Sheets Storage
+      ↓
+IF (Score Threshold)
+   ↙           ↘
+Reject       Shortlist
+Email         Email
+⚙️ Setup Guide
+1️⃣ Import Workflow
+Open n8n
+Click Import
+
+Upload:
+
+workflows/hr_ai_resume_workflow.json
+2️⃣ Configure Credentials
+
+Set up:
+
+Gmail OAuth
+Google Sheets OAuth
+OpenAI API Key
+3️⃣ Update Configuration
+
+Replace:
+
+YOUR_SHEET_ID
+
+Customize:
+
+ATS score threshold
+Email templates
+📂 Project Structure
+hr-ai-resume-screening-n8n
+│
+├── workflows/
+│   └── hr_ai_resume_workflow.json
+│
+├── samples/
+│   └── sample_resume.pdf
+│
+├── docs/
+│   └── architecture.png
+│
+└── README.md
+🧪 Testing
+Send an email with:
+Resume attachment
+Job-related content
+System will:
+Detect application
+Extract candidate data
+Score resume
+Store data
+Send email response
+🛠️ Tech Stack
+n8n – Workflow automation
+OpenAI – AI classification & scoring
+Gmail API – Email handling
+Google Sheets API – Data storage
+Google Drive API – File storage
+🎯 Use Case
+
+Perfect for:
+
+HR teams
+Startups
+Recruitment agencies
+🔥 Future Enhancements
+Advanced PDF parsing (real resume extraction)
+Dashboard for candidate tracking
+CRM/ATS integration
+Multi-language AI support
+📸 Demo (Add Screenshot Here)
+(Add your n8n workflow screenshot here)
+👩‍💻 Author
+
+Sandhya Chirumamilla
+
+⭐ Support
+
+If you found this useful, consider giving a ⭐ to the repo!
